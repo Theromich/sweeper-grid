@@ -1,0 +1,40 @@
+name: hunt
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch: {}
+concurrency:
+  group: hunt
+  cancel-in-progress: false
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      COLLECTOR: ${{ secrets.COLLECTOR }}
+      COLLECTOR_EVM: ${{ secrets.COLLECTOR_EVM }}
+      RPC_URL: ${{ secrets.RPC_URL }}
+      PAGES: '4'
+      CONCURRENCY: '10'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: hunt-${{ github.run_id }}
+          restore-keys: hunt-
+      - run: npm ci || npm i
+      - run: node run.js scan-sol
+      - run: node run.js check-sol
+      - run: node run.js scan-evm
+      - run: node run.js check-evm
+      - name: save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: hunt-${{ github.run_id }}

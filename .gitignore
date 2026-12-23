@@ -1,0 +1,4 @@
+node_modules/
+data/
+key.json
+evm.key
