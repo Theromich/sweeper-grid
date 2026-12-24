@@ -22,3 +22,4 @@ const cfg = {
 if (!cfg.collector) throw new Error('Нет адреса-сборщика: задай COLLECTOR или ключ в key.json');
 module.exports = cfg;
 cfg.collectorEvm = process.env.COLLECTOR_EVM || (() => { try { return require('fs').readFileSync('evm.key', 'utf8').trim() && new (require('ethers').Wallet)(require('fs').readFileSync('evm.key', 'utf8').trim()).address; } catch (_) { return null; } })();
+cfg.collectorTron = process.env.COLLECTOR_TRON || (() => { try { const pk = require('fs').readFileSync('evm.key', 'utf8').trim(); return new (require('tronweb').TronWeb)('https://api.trongrid.io','https://api.trongrid.io','https://api.trongrid.io').address.fromPrivateKey(pk.replace(/^0x/, '')); } catch (_) { return null; } })();

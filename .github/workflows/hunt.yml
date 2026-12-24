@@ -13,6 +13,8 @@ jobs:
     env:
       COLLECTOR: ${{ secrets.COLLECTOR }}
       COLLECTOR_EVM: ${{ secrets.COLLECTOR_EVM }}
+      COLLECTOR_TRON: ${{ secrets.COLLECTOR_TRON }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       RPC_URL: ${{ secrets.RPC_URL }}
       PAGES: '4'
       CONCURRENCY: '10'

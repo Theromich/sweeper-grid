@@ -5,7 +5,7 @@
 
 ## Цепи
 - Solana: `scan-sol` / `check-sol`
-- EVM (Base, Arbitrum, Optimism, BSC): `scan-evm` / `check-evm`
+- EVM (Base, Arbitrum, Optimism, BSC, Avalanche, Fantom, Gnosis) + Tron: `scan-evm` / `check-evm`
 
 ## Локальный запуск
 ```
@@ -19,5 +19,5 @@ node run.js scan-evm && node run.js check-evm
 
 ## GitHub Actions
 Крон каждые 15 мин, состояние (data/) кэшируется между запусками.
-Секреты репозитория: `COLLECTOR`, `COLLECTOR_EVM` (адреса-сборщики).
+Секреты репозитория: `COLLECTOR`, `COLLECTOR_EVM`, `COLLECTOR_TRON` (адреса-сборщики).
 Опционально `RPC_URL` — свой Solana RPC.

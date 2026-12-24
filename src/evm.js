@@ -5,6 +5,9 @@ const CHAINS = [
   { name: 'base', rpc: 'https://mainnet.base.org', chainId: 8453, min: 20000000000000n },
   { name: 'arbitrum', rpc: 'https://arb1.arbitrum.io/rpc', chainId: 42161, min: 20000000000000n },
   { name: 'optimism', rpc: 'https://mainnet.optimism.io', chainId: 10, min: 20000000000000n },
+  { name: 'avalanche', rpc: 'https://api.avax.network/ext/bc/C/rpc', chainId: 43114, min: 30000000000000000n },
+  { name: 'fantom', rpc: 'https://rpcapi.fantom.network', chainId: 250, min: 200000000000000000n },
+  { name: 'gnosis', rpc: 'https://rpc.gnosischain.com', chainId: 100, min: 20000000000000000n },
   { name: 'bsc', rpc: 'https://bsc-dataseed.bnbchain.org', chainId: 56, min: 2000000000000000n },
 ];
 
