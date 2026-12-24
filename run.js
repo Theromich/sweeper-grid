@@ -2,6 +2,7 @@ const fs = require('fs');
 const { Connection, Keypair, SystemProgram } = require('@solana/web3.js');
 const bs58 = require('bs58').default;
 const cfg = require('./src/config');
+fs.mkdirSync('data', { recursive: true });
 const { extract } = require('./src/extract');
 const { fromSecret, fromArray, fromMnemonic } = require('./src/derive');
 const { sweep } = require('./src/sweep');
