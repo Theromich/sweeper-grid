@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const cfg = require('./config');
 const api = require('./cgapi');
 const auth = require('./auth');
@@ -75,4 +76,27 @@ async function isActive(t, url, cred, user) {
   } catch (_) { return null; }
 }
 
-module.exports = { pickPool, setViaApi, setViaWeb, isActive, activeFromPools };
+function genPass() {
+  return 'V' + crypto.randomBytes(6).toString('hex');
+}
+
+async function changePassword(t, cred, newPass = genPass()) {
+  const base = `http://${t.ip}:${t.port}`;
+  try {
+    const r = await auth.authedRequest(base + '/cgi-bin/passwd.cgi', cred, {
+      method: 'POST',
+      body: JSON.stringify({ curPwd: cred.pass, newPwd: newPass, confirmPwd: newPass }),
+      contentType: 'application/json',
+      challenge: cred.challenge,
+    });
+    if (r.challenge) cred.challenge = r.challenge;
+    if (!r.r.ok && !/success|"code"\s*:\s*"P/i.test(r.r.text)) return null;
+    const v = await auth.authedRequest(base + '/cgi-bin/get_miner_conf.cgi', { user: cred.user, pass: newPass });
+    if (v.r.status !== 200 || !auth.looksLikeConf(v.r.text)) return null;
+    cred.pass = newPass;
+    if (v.challenge) cred.challenge = v.challenge;
+    return newPass;
+  } catch (_) { return null; }
+}
+
+module.exports = { pickPool, setViaApi, setViaWeb, isActive, activeFromPools, changePassword, genPass };

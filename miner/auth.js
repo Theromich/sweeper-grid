@@ -1,4 +1,7 @@
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const cfg = require('./config');
 const { request } = require('./http');
 
 const CREDS = [
@@ -85,9 +88,20 @@ function looksLikeConf(text) {
   } catch (_) { return false; }
 }
 
+function candidates() {
+  const list = CREDS.map(([u, p]) => [u, p]);
+  if (cfg.brute) {
+    let words = [];
+    try { words = fs.readFileSync(path.join(__dirname, 'wordlist.txt'), 'utf8').split('\n').map(w => w.trim()).filter(w => w && !w.startsWith('#')); } catch (_) {}
+    for (const pass of words) for (const user of ['root', 'admin']) list.push([user, pass]);
+  }
+  const seen = new Set();
+  return list.filter(([u, p]) => { const k = u + '\0' + p; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, cfg.bruteMax);
+}
+
 async function login(base) {
   const url = base + '/cgi-bin/get_miner_conf.cgi';
-  for (const [user, pass] of CREDS) {
+  for (const [user, pass] of candidates()) {
     const cred = { user, pass };
     try {
       const { r, scheme, challenge } = await authedRequest(url, cred);

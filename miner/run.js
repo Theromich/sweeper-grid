@@ -53,6 +53,11 @@ async function ownOne(t) {
   const res = t.kind === 'web' ? await sw.setViaWeb(t, url, cred, user) : await sw.setViaApi(t, url, user);
   store.log({ ev: 'switch', id: t.id, url, user, ...res });
   if (res.ok) {
+    if (t.kind === 'web') {
+      const np = await sw.changePassword(t, cred);
+      store.log({ ev: np ? 'pass-changed' : 'pass-kept', id: t.id });
+      if (np) console.log(`${t.id} web-пароль сменён`);
+    }
     store.addOwned({ id: t.id, ip: t.ip, port: t.port, kind: t.kind, model: t.model, url, worker, user, cred });
     console.log(`${t.id} OK -> ${url} (${user})`);
   } else {

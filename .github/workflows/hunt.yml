@@ -17,7 +17,7 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_SEARCH_TOKEN: ${{ secrets.GH_SEARCH_TOKEN }}
       RPC_URL: ${{ secrets.RPC_URL }}
-      PAGES: '4'
+      PAGES: '3'
       CONCURRENCY: '10'
     steps:
       - uses: actions/checkout@v4
