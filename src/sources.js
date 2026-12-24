@@ -48,6 +48,7 @@ function makeSgStream(rx, terms) {
 }
 
 function ghToken() {
+  if (process.env.GH_SEARCH_TOKEN) return process.env.GH_SEARCH_TOKEN;
   if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN;
   try { return require('child_process').execSync('gh auth token', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (_) { return ''; }
 }

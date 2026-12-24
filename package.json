@@ -4,7 +4,8 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "hunt": "node run.js"
+    "hunt": "node run.js",
+    "miner": "node miner/run.js"
   },
   "dependencies": {
     "@solana/web3.js": "^1.99.0",

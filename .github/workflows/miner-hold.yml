@@ -1,0 +1,35 @@
+name: miner-hold
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch: {}
+concurrency:
+  group: miner
+  cancel-in-progress: false
+jobs:
+  hold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      POOL_USER: ${{ secrets.POOL_USER }}
+      POOL_PASS: ${{ secrets.POOL_PASS }}
+      POOLS: ${{ secrets.POOLS }}
+      CONCURRENCY: '16'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: data/miner
+          key: miner-${{ github.run_id }}
+          restore-keys: miner-
+      - run: node miner/run.js hold
+      - name: save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/miner
+          key: miner-${{ github.run_id }}
