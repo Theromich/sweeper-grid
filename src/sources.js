@@ -76,7 +76,7 @@ async function ghRaw(it) {
 function makeGhStream(queries) {
   return async function* stream() {
     for (const q of queries) {
-      for (let page = 1; page <= 4; page++) {
+      for (let page = 1; page <= cfg.pages; page++) {
         let items = [];
         try { items = await ghSearch(q, page); } catch (e) { console.error('gh fail', e.message); break; }
         if (!items.length) break;
