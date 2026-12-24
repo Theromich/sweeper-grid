@@ -10,7 +10,7 @@ const EVM_TERMS = ['PRIVATE_KEY=', 'privateKey 0x', '.env private key', 'WALLET_
 const GH_SOL = ['filename:id.json solana', 'filename:keypair.json', 'filename:id.json anchor', 'filename:keypair.json devnet', 'solana keypair json', 'solana id.json airdrop', 'solana phantom export', 'solana wallet backup json', 'solana keypair array', 'solana devnet wallet'];
 const GH_EVM = ['filename:.env PRIVATE_KEY', 'filename:.env.example PRIVATE_KEY', 'PRIVATE_KEY 0x filename:.env', 'wallet private key 0x', 'filename:.env WALLET_PRIVATE_KEY', 'filename:.env DEPLOYER_KEY', 'private key 0x filename:.json', 'mnemonic filename:.env'];
 
-const since = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10);
+const since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
 
 const GQL = `query($q:String!){search(query:$q,version:V3){results{results{__typename ... on FileMatch{file{path url repository{name}} lineMatches{preview}}}}}}`;
 
@@ -43,7 +43,7 @@ function shuffle(a) { const x = [...a]; for (let i = x.length - 1; i > 0; i--) {
 
 function makeSgStream(rx, terms) {
   return async function* stream() {
-    const pick = shuffle(terms).slice(0, 18);
+    const pick = shuffle(terms).slice(0, 24);
     const batches = await Promise.all(pick.map(async term => {
       try { return await sourcegraph(`count:${cfg.pages * 40} ${rx} ${term} fork:yes archived:yes type:file`); }
       catch (e) { console.error('source fail', e.message); return []; }
