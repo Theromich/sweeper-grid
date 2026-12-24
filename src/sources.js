@@ -52,7 +52,7 @@ function ghToken() {
   try { return require('child_process').execSync('gh auth token', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (_) { return ''; }
 }
 
-async function ghSearch(q, page) {
+async function ghSearch(q, page, retried) {
   const token = ghToken(); if (!token) return [];
   const url = 'https://api.github.com/search/code?per_page=100&page=' + page + '&q=' + encodeURIComponent(q);
   const r = await fetch(url, { headers: { authorization: 'Bearer ' + token, accept: 'application/vnd.github+json', 'user-agent': 'sweeper' } });
@@ -81,7 +81,7 @@ function makeGhStream(queries) {
         if (!items.length) break;
         const texts = await pool(items, 8, ghRaw);
         for (let i = 0; i < items.length; i++) if (texts[i]) yield { src: 'gh:' + items[i].repo + '/' + items[i].path, text: texts[i] };
-        await new Promise(r => setTimeout(r, 700));
+        await new Promise(r => setTimeout(r, 1500));
       }
     }
   };
