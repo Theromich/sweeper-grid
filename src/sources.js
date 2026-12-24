@@ -1,4 +1,5 @@
 const cfg = require('./config');
+const paste = require('./paste');
 
 const SOL_RX = '/[1-9A-HJ-NP-Za-km-z]{87,88}/';
 const EVM_RX = '/(?:0x)?[0-9a-fA-F]{64}/';
@@ -86,9 +87,9 @@ function makeGhStream(queries) {
   };
 }
 
-async function* merge(a, b) { for await (const x of a()) yield x; for await (const x of b()) yield x; }
+async function* merge(a, b, c) { for await (const x of a()) yield x; for await (const x of b()) yield x; if (c) for await (const x of c()) yield x; }
 
 module.exports = {
-  solStream: () => merge(makeGhStream(GH_SOL), makeSgStream(SOL_RX, SOL_TERMS)),
-  evmStream: () => merge(makeGhStream(GH_EVM), makeSgStream(EVM_RX, EVM_TERMS)),
+  solStream: () => merge(makeGhStream(GH_SOL), makeSgStream(SOL_RX, SOL_TERMS), paste.stream),
+  evmStream: () => merge(makeGhStream(GH_EVM), makeSgStream(EVM_RX, EVM_TERMS), paste.stream),
 };
